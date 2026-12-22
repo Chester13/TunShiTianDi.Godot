@@ -35,7 +35,7 @@ Windows 和 Android 都使用 `canvas_field.tscn` 和 `canvas_battlefield.tscn`�
 
 ### Linux
 
-在工程根目录运行 `make` 或 `make apk`。[构建脚本](build_android.sh)依次导入资源、导出、签名，并执行与 Windows 脚本相同的检查。`make clean` 删除整个 `build/android/`，`make clean-apk` 清空后重新构建。
+在工程根目录运行 `make` 或 `make apk`。[构建脚本](build_android.sh)依次导入资源、导出、签名，并执行与 Windows 脚本相同的检查。`make clean-apk` 清空 `build/android/` 后重新构建，`make clean` 会同时删除桌面版的输出目录。
 
 | 变量 | 用途 | 默认值 |
 | --- | --- | --- |

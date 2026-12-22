@@ -523,7 +523,21 @@ $env:GODOT = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 Get-FileHash .\build\TunShiTianDi-HD2D.zip -Algorithm SHA256
 ```
 
-程序和资源包生成在 `build/HD2D/`，可分发的压缩包生成在 `build/TunShiTianDi-HD2D.zip`。给导出脚本加上 `-Versioned` 可按项目版本另存程序和 ZIP，并生成 SHA-256 校验文件。安卓导出、签名和触控测试见 [安卓构建说明](tools/BUILD_ANDROID.md)，在 Linux 上可直接运行 `make apk`。
+程序和资源包生成在 `build/HD2D/`，可分发的压缩包生成在 `build/TunShiTianDi-HD2D.zip`。给导出脚本加上 `-Versioned` 可按项目版本另存程序和 ZIP，并生成 SHA-256 校验文件。安卓导出、签名和触控测试见 [安卓构建说明](tools/BUILD_ANDROID.md)。
+
+### 在 Linux 上导出
+
+需要 Godot 4.8 编辑器、同版本的导出模板和 Python 3。在工程根目录运行以下命令。
+
+| 命令 | 生成的文件 |
+| --- | --- |
+| `make linux` | `build/linux/` 中的 Linux x64 版 ZIP |
+| `make windows` | `build/windows/` 中的 Windows x64 版 ZIP |
+| `make apk` 或 `make` | `build/android/` 中已签名的安卓 APK，另需 [SDK、JDK 和签名密钥](tools/BUILD_ANDROID.md#linux) |
+
+每个安装包旁边附有 SHA-256 校验文件。桌面版打包前会启动一次，确认资源能够载入。Windows 版只用编辑器检查资源包，发布前请在 Windows 上实际运行。未压缩的程序在同一目录的 `game/` 中，可直接试玩。
+
+找不到编辑器时，用 `GODOT=/路径/Godot_v4.8-stable_linux.x86_64 make linux` 指定。`make clean` 删除以上三个目录。Linux 版的存档位于 `~/.local/share/godot/app_userdata/吞食天地 Godot/Records/`。
 
 ## 开发和验证
 
