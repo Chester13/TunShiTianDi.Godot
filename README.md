@@ -523,7 +523,7 @@ $env:GODOT = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 Get-FileHash .\build\TunShiTianDi-HD2D.zip -Algorithm SHA256
 ```
 
-程序和资源包生成在 `build/HD2D/`，可分发的压缩包生成在 `build/TunShiTianDi-HD2D.zip`。给导出脚本加上 `-Versioned` 可按项目版本另存程序和 ZIP，并生成 SHA-256 校验文件。安卓导出、签名和触控测试见 [安卓构建说明](tools/BUILD_ANDROID.md)。
+程序和资源包生成在 `build/HD2D/`，可分发的压缩包生成在 `build/TunShiTianDi-HD2D.zip`。给导出脚本加上 `-Versioned` 可按项目版本另存程序和 ZIP，并生成 SHA-256 校验文件。安卓导出、签名和触控测试见 [安卓构建说明](tools/BUILD_ANDROID.md)，在 Linux 上可直接运行 `make apk`。
 
 ## 开发和验证
 

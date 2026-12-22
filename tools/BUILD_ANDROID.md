@@ -33,6 +33,21 @@ Windows 和 Android 都使用 `canvas_field.tscn` 和 `canvas_battlefield.tscn`�
 - 仅在首次为全新应用生成密钥时使用 `-CreateSigningKey`。签名文件在 `%USERPROFILE%\.android\TunShiTianDi\`，包括 `release.p12` 和当前 Windows 用户加密保存口令的 `release.dpapi`。不要提交或分发这两个文件。迁移电脑或重装前，需要在原 Windows 账户下将密钥和可恢复的口令安全离线备份。单独复制 DPAPI 文件无法保证换机后可解密。
 - 存档放在应用专属的 `user://Records`，卸载或清除应用数据前请注意存档。桌面版的存档不会自动同步到手机。
 
+### Linux
+
+在工程根目录运行 `make` 或 `make apk`。[构建脚本](build_android.sh)依次导入资源、导出、签名，并执行与 Windows 脚本相同的检查。`make clean` 删除整个 `build/android/`，`make clean-apk` 清空后重新构建。
+
+| 变量 | 用途 | 默认值 |
+| --- | --- | --- |
+| `KEY_DIR` | 签名目录，包含 `release.ks` 和 `release.properties` | 与工程同级的 `apk_key/` |
+| `GODOT` | Godot 4.8 编辑器 | `PATH` 中的 `godot`，其次是 `~/.local/share/godot/editor/` |
+| `ANDROID_HOME` | Android SDK | `~/Android/Sdk` |
+| `JAVA_HOME` | JDK 17 或更新版本 | `PATH` 中 `javac` 所属的 JDK |
+
+- `release.properties` 需要 `releaseKeystorePassword` 和 `releaseKeyPassword` 两项，密钥别名为 `release`。签名文件留在工程目录之外，口令不会写入命令行或日志。
+- Godot 4.8 会检查 SDK 中的 `platform-tools`、`platforms;android-36`、`build-tools;36.1.0` 和 `cmdline-tools;latest`。缺少时脚本会列出安装命令。
+- 签名证书与已安装的版本不同时，系统会拒绝覆盖安装。卸载旧版会删除存档。
+
 ## 窗口测试
 
 以下命令分别启动鼠标预览、触控事件测试和纯 2D 画面测试。测试使用独立存档，触控截图在 `build/android/preview/`，画面测试截图默认在 `user://hd2d_check/`。画面测试分开验证波光和云影的运动，并检查是否意外创建了三维节点。
