@@ -2,18 +2,11 @@
 # Exports, signs and verifies the Android release package. Run it through `make apk`.
 #
 #   KEY_DIR       directory with release.ks and release.properties (default: ../apk_key)
-#   GODOT         Godot 4.8 editor (default: godot on PATH, then ~/.local/share/godot/editor)
+#   GODOT         see build_common.sh
 #   ANDROID_HOME  Android SDK, see tools/BUILD_ANDROID.md for its packages (default: ~/Android/Sdk)
 #   JAVA_HOME     JDK 17 or newer (default: the JDK that provides javac on PATH)
-set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/build_common.sh"
 
-fail() {
-    echo "error: $*" >&2
-    exit 1
-}
-
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-cd "$root"
 key_dir=$(realpath -m "${KEY_DIR:-../apk_key}")
 keystore=$key_dir/release.ks
 properties=$key_dir/release.properties
@@ -35,15 +28,7 @@ if [[ -z ${JAVA_HOME:-} ]]; then
 fi
 export JAVA_HOME
 
-godot=${GODOT:-$(command -v godot || true)}
-if [[ -z $godot ]]; then
-    godot=$(find "$HOME/.local/share/godot/editor" -maxdepth 1 -name 'Godot_v4.8*-stable_linux.*' 2>/dev/null |
-        sort -V | tail -n 1)
-fi
-[[ -n $godot ]] || fail "Godot 4.8 not found, set GODOT"
-version=$("$godot" --version) || fail "cannot run $godot"
-[[ $version =~ ^4\.8(\.[0-9]+)?\.stable\. ]] || fail "expected Godot 4.8 stable, found $version at $godot"
-
+find_godot
 # Godot 4.8 refuses to export unless exactly these SDK packages are present.
 for package in platform-tools build-tools/36.1.0 platforms/android-36 cmdline-tools/latest; do
     [[ -d $ANDROID_HOME/$package ]] || missing+=" '${package/\//;}'"
@@ -55,27 +40,13 @@ name=$(sed -n 's/^version\/name="\([0-9.]*\)"$/\1/p' export_presets.cfg)
 code=$(sed -n 's/^version\/code=\([0-9]*\)$/\1/p' export_presets.cfg)
 [[ -n $name && -n $code ]] || fail "no Android version in export_presets.cfg"
 
-out=$root/build/android
+open_output android
 apk=TunShiTianDi-HD2D-v$name-Android.apk
 unsigned=unsigned-$$.apk
 signed=signed-$$.apk
-mkdir -p "$out"
-# Godot copies ANDROID_HOME and JAVA_HOME into its editor settings once and ignores later changes.
-# Private settings keep the build independent of them. Export templates stay in the data directory.
-rm -rf "$out/config"
 trap 'rm -f "$out/$unsigned" "$out/$signed"' EXIT
 
-# Godot can report a script error and still exit with 0.
-godot_step() {
-    local log=$out/$1.log
-    shift
-    if ! XDG_CONFIG_HOME=$out/config "$godot" --headless --path "$root" "$@" >"$log" 2>&1 || grep -q 'SCRIPT ERROR' "$log"; then
-        tail -n 40 "$log" >&2
-        fail "Godot failed, see $log"
-    fi
-}
-
-echo "Importing resources with Godot $version"
+echo "Importing resources with Godot $godot_version"
 godot_step import --import
 echo "Exporting v$name ($code)"
 godot_step export --export-release Android "$out/$unsigned"
