@@ -137,6 +137,10 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	report.unity_version = "Godot " + String(Engine.get_version_info().get("string", "?"))
 	report.scope = "Actual Windows player: fullscreen, original artwork and reference-ROM translation, native dialogue/walking, moving NPC tracking/collision/talk, gift, equipment, directed siege/battle and fixed-victory callback chain, save, joke, and a directed two-way 15-row region-boundary walking fixture. This is not a complete playthrough. [Godot port]"
+	# Labels are compared with the source text. Switching modes must not touch the player's settings.
+	GameplaySettings.settings_path = output.path_join("settings.json")
+	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	app = _make_app()
 	await process_frame
 	for frame in BOOT_FRAMES:
@@ -260,6 +264,10 @@ func _smoke_boot(done: Array, res: Array) -> void:
 	check_result(String(app.database.translation_sha256) == TRANSLATION_SHA256_EXPECTED,
 		"Visible names, dialogue and UI use the explicitly selected new Chinese ROM",
 		String(app.database.translation_sha256))
+	check_result(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED, "The game starts in a window")
+	GameDisplay.toggle_fullscreen()
+	for i in 30:
+		await process_frame
 	var window_size: Vector2i = DisplayServer.window_get_size()
 	var desktop_size: Vector2i = DisplayServer.screen_get_size()
 	var window_mode: int = DisplayServer.window_get_mode()
@@ -267,7 +275,7 @@ func _smoke_boot(done: Array, res: Array) -> void:
 	check_result(fullscreen \
 			and window_mode == DisplayServer.WINDOW_MODE_FULLSCREEN \
 			and window_size.x == desktop_size.x and window_size.y == desktop_size.y,
-		"Windows player defaults to native-resolution fullscreen",
+		"Fullscreen uses the native resolution",
 		_mode_name(window_mode) + " / " + str(fullscreen) + " / " \
 			+ str(window_size.x) + "x" + str(window_size.y))
 	check_result(NativeSmokeDriver.validation_true_color_assets(app) == 0,

@@ -1,4 +1,4 @@
-## 桌面全屏由 project.godot 在创建窗口时指定，地图和战场可独立于界面缩放。
+## 桌面默认使用窗口，启动时按玩家设置切换。地图和战场可独立于界面缩放。
 class_name GameDisplay
 extends RefCounted
 
@@ -39,9 +39,18 @@ static func toggle_fullscreen() -> void:
 	GameplaySettings.set_fullscreen(fullscreen)
 
 
+## The boot scene calls this before its first frame, so the logo already uses the saved mode.
+static func apply_saved_mode() -> void:
+	if can_toggle_fullscreen():
+		_set_mode(GameplaySettings.fullscreen())
+
+
+## The village preview has its own settings file, which is only selected after the boot scene.
+## Leave a matching window alone to keep a size given on the command line.
 static func restore_mode() -> void:
-	if can_toggle_fullscreen() and not GameplaySettings.fullscreen():
-		_set_mode(false)
+	var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if GameplaySettings.fullscreen() != fullscreen:
+		apply_saved_mode()
 
 
 static func _set_mode(fullscreen: bool) -> void:

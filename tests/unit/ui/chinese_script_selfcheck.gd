@@ -56,16 +56,16 @@ func _initialize() -> void:
 
 
 func _check_option() -> void:
-	_ok(ChineseScript.display("设置") == "设置", "Simplified is the default")
-	GameplaySettings.set_text_script(GameplaySettings.TextScript.TRADITIONAL)
-	GameplaySettings.settings = null
-	_ok(ChineseScript.display("设置") == "設定", "the choice is read back from disk")
+	_ok(ChineseScript.display("设置") == "設定", "Traditional is the default")
 	GameplaySettings.set_text_script(GameplaySettings.TextScript.SIMPLIFIED)
-	_ok(ChineseScript.display("设置") == "设置", "switching back applies at once")
+	GameplaySettings.settings = null
+	_ok(ChineseScript.display("设置") == "设置", "the choice is read back from disk")
+	GameplaySettings.set_text_script(GameplaySettings.TextScript.TRADITIONAL)
+	_ok(ChineseScript.display("设置") == "設定", "switching back applies at once")
 	var data := GameplaySettings.SettingsData.new()
 	for value in [7, -1, "1", null]:
 		data.overwrite({"textScript": value})
-		_ok(data.text_script == GameplaySettings.TextScript.SIMPLIFIED, "ignore an invalid value: %s" % [value])
+		_ok(data.text_script == GameplaySettings.TextScript.TRADITIONAL, "ignore an invalid value: %s" % [value])
 
 
 func _check_samples() -> void:
@@ -127,4 +127,3 @@ func _check_drawing(db: RomDatabase) -> void:
 	for i in ChineseScript.CACHE_LIMIT + 10:
 		ChineseScript.display("损失 %d 兵" % i)
 	_ok(ChineseScript._cache.size() <= ChineseScript.CACHE_LIMIT, "changing numbers cannot grow the cache forever")
-	GameplaySettings.set_text_script(GameplaySettings.TextScript.SIMPLIFIED)

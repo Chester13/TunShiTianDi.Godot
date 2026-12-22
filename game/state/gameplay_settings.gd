@@ -10,12 +10,12 @@ enum TextScript { SIMPLIFIED, TRADITIONAL }
 
 class SettingsData extends RefCounted:
 	var instant_dialogue: bool = false
-	var input_memory: bool = false
+	var input_memory: bool = true
 	var skip_random_encounters: bool = false
 	var no_food_consumption: bool = false
 	var walk_through_walls: bool = false
-	var pixel_font: bool = true
-	var text_script := TextScript.SIMPLIFIED
+	var pixel_font: bool = false
+	var text_script := TextScript.TRADITIONAL
 	var portrait_style := PortraitStyle.DEFAULT
 	var crt_filter: bool = false
 	var hd2d_perspective: bool = true
@@ -24,7 +24,7 @@ class SettingsData extends RefCounted:
 	var swap_touch_ab: bool = false
 	var input_bindings: Dictionary = {}
 	var master_volume := 4
-	var fullscreen := true
+	var fullscreen := false
 	var fc_bgm: bool = true
 	var experience_multiplier: int = 1
 	var gold_multiplier: int = 1
@@ -55,7 +55,7 @@ class SettingsData extends RefCounted:
 		if d.has("instantDialogue"):
 			instant_dialogue = JsonFields.saved_flag(d["instantDialogue"])
 		if d.has("inputMemory"):
-			input_memory = JsonFields.saved_flag(d["inputMemory"])
+			input_memory = JsonFields.saved_flag(d["inputMemory"], input_memory)
 		if d.has("skipRandomEncounters"):
 			skip_random_encounters = JsonFields.saved_flag(d["skipRandomEncounters"])
 		if d.has("noFoodConsumption"):

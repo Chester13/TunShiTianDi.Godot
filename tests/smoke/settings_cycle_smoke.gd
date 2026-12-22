@@ -47,6 +47,8 @@ func _visible(caption: String) -> bool:
 func _run() -> void:
 	GameplaySettings.settings_path = "user://SettingsCycle/test.json"
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	# Labels are compared with the source text.
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://SettingsCycle"))
 	var file := FileAccess.open(GameplaySettings.settings_path, FileAccess.WRITE)
 	file.store_string("{}")
@@ -71,9 +73,8 @@ func _run() -> void:
 	await _enter(titles[0])
 	_check(panel.entries.size() == (6 if GameDisplay.touch_enabled else 5), "common options")
 	await _cycle(["文字速度", "音量", "背景音乐", "按键记忆", "语言"],
-			[["正常", "瞬间"], ["0%", "25%", "50%", "75%", "100%"], ["FC版", "增强版"], toggle, ["简体中文", "繁体中文"]], [0, 3, 0, 0, 0])
+			[["正常", "瞬间"], ["0%", "25%", "50%", "75%", "100%"], ["FC版", "增强版"], toggle, ["简体中文", "繁体中文"]], [0, 3, 0, 1, 0])
 	await _press("move_up")
-	await _press("fc_confirm")
 	_check(GameplaySettings.input_memory(), "remember settings cursor")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -86,7 +87,7 @@ func _run() -> void:
 	_check(not _visible("关闭后双指轻点屏幕即可恢复"), "no touch hint in display")
 	_check(not app.crt_layer.visible and not GameplaySettings.crt_filter(), "CRT starts disabled")
 	await _cycle(["像素字体", "武将头像", "人物描边", "CRT滤镜", "HD-2D透视"],
-			[toggle, ["默认", "一代", "二代"], toggle, toggle, toggle], [1, 0, 1, 0, 1])
+			[toggle, ["默认", "一代", "二代"], toggle, toggle, toggle], [0, 0, 1, 0, 1])
 	_check(GameplaySettings.hd2d_perspective(), "restore perspective")
 	_check(GameplaySettings.actor_outline() and not app.crt_layer.visible, "restore outline and CRT")
 	_check(panel.entries.size() == (6 if GameDisplay.can_toggle_fullscreen() else 5), "platform display options")

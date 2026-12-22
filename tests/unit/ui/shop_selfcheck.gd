@@ -286,6 +286,9 @@ func _initialize() -> void:
 		printerr("FATAL: RomDatabase.Load() null")
 		quit(1)
 		return
+	# Labels are compared with the source text.
+	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	var shops_table: Array = db.data.shops
 	print("── RTB2 selfcheck ── database ok, shops=", shops_table.size())
 

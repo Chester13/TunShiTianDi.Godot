@@ -103,6 +103,9 @@ func _initialize() -> void:
 	if db == null:
 		quit(1)
 		return
+	# Drawn text is compared with the source text.
+	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	SongUiFont.database = db
 	var art := RomArt.new(db)
 	var enemies = EncounterRules.build_party(db, 1, 2, [20261204])

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Opens the main screens in Traditional Chinese and looks for labels that skipped the conversion.
-## Windowed runs also save screenshots. Add -- --touch-controls for the phone layout.
+## Windowed runs also save screenshots. Add -- --touch-controls for the phone layout and
+## -- --pixel-font for the pixel font instead of the default serif font.
 
 const OUTPUT := "user://traditional-text/"
 var app: GameApplication
@@ -61,7 +62,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUTPUT)
 	GameplaySettings.settings_path = OUTPUT + "settings.json"
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
-	GameplaySettings.set_text_script(GameplaySettings.TextScript.TRADITIONAL)
+	GameplaySettings.settings.pixel_font = "--pixel-font" in OS.get_cmdline_user_args()
 	ChineseScript.to_traditional("")
 	# Some characters are correct in both scripts, such as the last one in 皇后.
 	for code in ChineseScript._characters.values():

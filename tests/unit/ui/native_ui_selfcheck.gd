@@ -18,9 +18,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
-	check(GameplaySettings.pixel_font(), "新建配置默认使用像素字体")
-	# 本段核对宋体布局，随后检查两套字体的切换及缩放。
-	GameplaySettings.settings.pixel_font = false
+	check(not GameplaySettings.pixel_font(), "新建配置默认使用宋体")
+	# 本段核对宋体布局，随后检查两套字体的切换及缩放。标签与简体原文比较。
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	var app: GameApplication = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

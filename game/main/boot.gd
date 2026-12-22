@@ -14,6 +14,7 @@ func _ready() -> void:
 		set_process(false)
 		get_tree().call_deferred("change_scene_to_file", MAIN)
 		return
+	GameDisplay.apply_saved_mode()
 	Engine.max_fps = 60
 	z_index = 4096
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

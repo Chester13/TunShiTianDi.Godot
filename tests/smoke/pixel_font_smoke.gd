@@ -103,10 +103,11 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	GameplaySettings.settings_path = output.path_join("settings.json")
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
-	check(GameplaySettings.pixel_font(), "pixel font is the default")
+	check(not GameplaySettings.pixel_font(), "the serif font is the default")
+	# Labels are looked up by their source text.
+	GameplaySettings.set_text_script(GameplaySettings.TextScript.SIMPLIFIED)
 	# 调整字体会重读独立配置，不能沿用上次截图时留下的滤镜开关。
 	GameplaySettings.set_crt_filter(false)
-	GameplaySettings.set_pixel_font(false)
 	app = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

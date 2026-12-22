@@ -140,6 +140,9 @@ func _initialize() -> void:
 		printerr("FATAL: RomDatabase.Load() null")
 		quit(1)
 		return
+	# Labels are compared with the source text.
+	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	print("── RTO selfcheck ── database ok")
 
 	# ═══ 0) NewGame + place5 基线 ═══

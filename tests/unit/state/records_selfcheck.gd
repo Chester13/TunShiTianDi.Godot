@@ -357,18 +357,19 @@ func _run() -> void:
 	_eq(GameplaySettings.boosted_reward(30, 4, 90, 100), 10, "BoostedReward 受上限截断")
 	_eq(GameplaySettings.boosted_reward(30, 4, 0, 1000), 120, "BoostedReward 满额")
 	GameplaySettings.settings_path = ROOT + "/GameplaySettings.json"
-	_write_text(GameplaySettings.settings_path, '{"skipRandomEncounters":false,"goldMultiplier":4,"experienceMultiplier":null,"pixelFont":{}}')
+	_write_text(GameplaySettings.settings_path, '{"skipRandomEncounters":false,"goldMultiplier":4,"experienceMultiplier":null,"pixelFont":{},"inputMemory":[]}')
 	GameplaySettings.settings = null
 	_eq(GameplaySettings.experience_multiplier(), 1, "无效经验倍率使用默认值")
-	_check(GameplaySettings.pixel_font(), "异常开关沿用默认值")
+	_check(not GameplaySettings.pixel_font() and GameplaySettings.input_memory(), "异常开关沿用默认值")
 	_eq(GameplaySettings.gold_multiplier(), 4, "旧设置保留倍率")
-	_check(not GameplaySettings.SettingsData.new().input_memory, "新配置默认关闭按键记忆")
-	_check(not GameplaySettings.input_memory(), "旧配置没有按键记忆字段时默认关闭")
-	GameplaySettings.set_input_memory(true)
+	_check(GameplaySettings.SettingsData.new().input_memory, "新配置默认开启按键记忆")
+	GameplaySettings.set_input_memory(false)
 	_eq(GameplaySettings.master_volume(), 4, "旧配置默认满音量")
-	_check(GameplaySettings.fullscreen(), "旧配置默认全屏")
+	_check(not GameplaySettings.fullscreen(), "旧配置默认使用窗口")
+	_check(GameplaySettings.text_script() == GameplaySettings.TextScript.TRADITIONAL, "旧配置默认繁体")
 	GameplaySettings.set_master_volume(0)
-	GameplaySettings.set_fullscreen(false)
+	GameplaySettings.set_fullscreen(true)
+	GameplaySettings.set_text_script(GameplaySettings.TextScript.SIMPLIFIED)
 	GameplaySettings.settings = null
 	GameplaySettings.apply_volume()
 	_check(AudioServer.is_bus_mute(0), "重启后保持静音")
@@ -376,7 +377,7 @@ func _run() -> void:
 	_check(not AudioServer.is_bus_mute(0), "提高音量解除静音")
 	_eq(GameplaySettings.no_food_consumption(), false, "旧设置默认消耗兵粮")
 	_eq(GameplaySettings.walk_through_walls(), false, "旧设置默认不可穿墙")
-	_check(GameplaySettings.pixel_font(), "缺少字体选项时默认使用像素字体")
+	_check(not GameplaySettings.pixel_font(), "默认使用宋体")
 	_check(not GameplaySettings.SettingsData.new().crt_filter, "新配置默认关闭 CRT 滤镜")
 	_check(not GameplaySettings.crt_filter(), "旧设置缺少 CRT 选项时默认关闭")
 	_check(GameplaySettings.SettingsData.new().hd2d_perspective, "新配置默认开启 HD-2D 透视")
@@ -400,9 +401,10 @@ func _run() -> void:
 	GameplaySettings.set_walk_through_walls(true)
 	GameplaySettings.settings = null
 	_eq(GameplaySettings.master_volume(), 2, "调整其他选项后音量保留")
-	_check(not GameplaySettings.fullscreen(), "窗口模式保留")
+	_check(GameplaySettings.fullscreen(), "全屏模式保留")
+	_check(GameplaySettings.text_script() == GameplaySettings.TextScript.SIMPLIFIED, "简体选择保留")
 	_check(GameplaySettings.pixel_font(), "修改其他设置后仍保留像素字体")
-	_check(GameplaySettings.input_memory(), "修改其他设置并重新加载后仍开启按键记忆")
+	_check(not GameplaySettings.input_memory(), "修改其他设置并重新加载后仍关闭按键记忆")
 	_check(GameplaySettings.no_food_consumption() and GameplaySettings.walk_through_walls(), "读取行军开关")
 	_check(GameplaySettings.skip_random_encounters() and GameplaySettings.gold_multiplier() == 8, "新增设置保留其它选项")
 	var settings_text := _read_text(GameplaySettings.settings_path)
@@ -412,7 +414,7 @@ func _run() -> void:
 		and settings_json.get("noFoodConsumption") == true and settings_json.get("walkThroughWalls") == true
 		and settings_json.get("pixelFont") == true and settings_json.get("fcBgm") == false
 		and settings_json.get("crtFilter") == true
-		and settings_json.get("inputMemory") == true
+		and settings_json.get("inputMemory") == false
 		and settings_json.get("actorOutline") == false, "设置文件保留所有选项")
 	_check(GameplaySettings.crt_filter(), "手动开启 CRT 滤镜后重新加载")
 	_check(not GameplaySettings.hd2d_perspective(), "关闭 HD-2D 透视后重新加载，独立于 CRT")
@@ -423,9 +425,9 @@ func _run() -> void:
 	_check(not GameplaySettings.fc_bgm(), "增强版配乐设置保留")
 	GameplaySettings.set_fc_bgm(true)
 	GameplaySettings.set_pixel_font(false)
-	GameplaySettings.set_input_memory(false)
+	GameplaySettings.set_input_memory(true)
 	GameplaySettings.settings = null
-	_check(not GameplaySettings.input_memory(), "关闭按键记忆后重新加载")
+	_check(GameplaySettings.input_memory(), "开启按键记忆后重新加载")
 	_check(not GameplaySettings.pixel_font() and GameplaySettings.fc_bgm(), "手动关闭像素字体并切回 FC 配乐后重新读取")
 	_check(GameplaySettings.actor_outline(), "恢复人物描边不受字体开关影响")
 	_check(not GameplaySettings.crt_filter(), "关闭 CRT 滤镜不受字体开关影响")

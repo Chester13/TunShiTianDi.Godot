@@ -88,6 +88,9 @@ func _capture_display(path: String) -> String:
 
 
 func _run() -> void:
+	# Credits are compared with the source text.
+	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	check_result(app.is_ready and app.database.has_reference_ending_tail,
 		"Only the selected reference ending tail is enabled")
 	var state = GameStateScript.new_game()

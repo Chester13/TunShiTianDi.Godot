@@ -75,6 +75,8 @@ func _run() -> void:
 	app.begin_new_game()
 	app.start_village_preview()
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	# Labels are compared with the source text.
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	GameplaySettings.settings.input_memory = true
 	GameplaySettings.settings.fc_bgm = GameDisplay.touch_enabled
 	for i in 8:

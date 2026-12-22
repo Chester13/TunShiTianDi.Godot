@@ -89,6 +89,9 @@ func _load_json_items() -> void:
 
 func _initialize() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	# Labels are compared with the source text. Remembered choices are switched on further below.
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
+	GameplaySettings.settings.input_memory = false
 	var saved := GameplaySettings.SettingsData.new()
 	var loaded := GameplaySettings.SettingsData.new()
 	for style in [GameplaySettings.PortraitStyle.FIRST, GameplaySettings.PortraitStyle.SECOND, GameplaySettings.PortraitStyle.DEFAULT]:

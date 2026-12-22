@@ -295,6 +295,8 @@ func _check_appointment_after_departure() -> void:
 
 func _run() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	# Labels are compared with the source text.
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	GameplaySettings.settings.input_memory = true
 	app = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)

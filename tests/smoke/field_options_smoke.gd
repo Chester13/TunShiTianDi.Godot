@@ -59,7 +59,7 @@ func settings() -> bool:
 func _initialize() -> void:
 	GameplaySettings.settings_path = "user://field_options_smoke.json"
 	var fixture := FileAccess.open(GameplaySettings.settings_path, FileAccess.WRITE)
-	fixture.store_string('{"skipRandomEncounters":true}')
+	fixture.store_string('{"skipRandomEncounters":true,"inputMemory":false}')
 	fixture.close()
 	app = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
@@ -83,7 +83,7 @@ func _initialize() -> void:
 	await press("fc_confirm")
 	check(app.menu.selection == 4 and app.menu.entries[4].menu_label == "穿墙　开启", "wall toggle selected")
 	await press("fc_cancel")
-	check(app.menu.entries[app.menu.selection].menu_label == "常用设置", "旧配置默认返回首项")
+	check(app.menu.entries[app.menu.selection].menu_label == "常用设置", "关闭按键记忆时返回首项")
 	await press("fc_confirm")
 	await press("move_down")
 	await press("move_down")
@@ -99,19 +99,19 @@ func _initialize() -> void:
 	GameplaySettings.settings = null
 	check(GameplaySettings.fc_bgm() and app.audio_player.looping_clip == original, "FC music restored")
 	await press("move_down")
-	check(app.menu.entries[app.menu.selection].menu_label == "按键记忆　关闭", "按键记忆默认关闭")
+	check(app.menu.entries[app.menu.selection].menu_label == "按键记忆　关闭", "读取已关闭的按键记忆")
 	await press("move_right")
 	GameplaySettings.settings = null
 	check(GameplaySettings.input_memory() and app.menu.entries[app.menu.selection].menu_label == "按键记忆　开启", "开启并从磁盘重读")
 	await press("fc_cancel")
 	await press("move_down")
 	await press("fc_confirm")
-	check(app.menu.entries[0].menu_label == "像素字体　开启", "old settings default to pixels")
+	check(app.menu.entries[0].menu_label == "像素字体　关闭", "old settings default to the serif font")
 	await press("fc_confirm")
 	GameplaySettings.settings = null
-	check(not GameplaySettings.pixel_font() and app.menu.selection == 0, "serif option persisted")
+	check(GameplaySettings.pixel_font() and app.menu.selection == 0, "pixel option persisted")
 	await press("fc_confirm")
-	check(app.menu.entries[0].menu_label == "像素字体　开启", "pixel font restored")
+	check(app.menu.entries[0].menu_label == "像素字体　关闭", "serif font restored")
 	var crt_row: int = app.menu.entries.find_custom(func(entry):
 		return entry is FieldSettings.Option and entry.caption == "CRT滤镜")
 	check(crt_row >= 0 and not GameplaySettings.crt_filter() and not app.crt_layer.visible, "CRT off by default")
@@ -142,7 +142,7 @@ func _initialize() -> void:
 		root.get_texture().get_image().save_png("user://field_options.png")
 	GameplaySettings.settings = null
 	check(GameplaySettings.no_food_consumption() and GameplaySettings.walk_through_walls(), "disk reload")
-	check(GameplaySettings.pixel_font(), "pixel font persisted")
+	check(not GameplaySettings.pixel_font(), "serif font persisted")
 	await press("fc_cancel")
 	check(app.menu.entries[app.menu.selection].menu_label == "画面设置", "开启时返回原设置分组")
 	await press("fc_cancel")

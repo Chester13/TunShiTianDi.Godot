@@ -13,6 +13,8 @@ func _run() -> void:
 	app.begin_new_game()
 	app.start_village_preview()
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	# Labels are compared with the source text.
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	output = "user://tactic-feedback/" + ("touch-" if GameDisplay.touch_enabled else "pc-")
 	for i in 8:
 		await process_frame

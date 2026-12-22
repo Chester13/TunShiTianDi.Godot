@@ -82,6 +82,7 @@ func _check_switch() -> void:
 
 func _run() -> void:
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	GameplaySettings.settings.text_script = GameplaySettings.TextScript.SIMPLIFIED
 	app = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

@@ -46,8 +46,15 @@ func _ok(cond: bool, label: String) -> void:
 
 func _initialize() -> void:
 	print("── SD-A native display smoke（NativeDisplaySmoke.cs 移植）──")
+	# Switching modes saves the choice, so keep it away from the player's settings.
+	GameplaySettings.settings_path = "user://DisplayVerification/settings.json"
+	GameplaySettings.settings = GameplaySettings.SettingsData.new()
 	var app: GameApplication = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
+	for i in MAX_SETTLE_FRAMES:
+		await process_frame
+	_ok(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED, "starts in a window")
+	GameDisplay.toggle_fullscreen()
 	for i in MAX_SETTLE_FRAMES:
 		await process_frame
 
@@ -110,11 +117,11 @@ func _initialize() -> void:
 	}
 	_write_text(output.path_join("display-smoke.json"), JSON.stringify(report, "\t"))
 
-	_ok(passed, ("Default fullscreen verification (fullscreen=%s mode=%s %dx%d desktop=%dx%d " +
+	_ok(passed, ("Fullscreen verification (fullscreen=%s mode=%s %dx%d desktop=%dx%d " +
 			"viewport=%s content=%s)") % [str(fullscreen), _mode_name(window_mode),
 			window_size.x, window_size.y, desktop_size.x, desktop_size.y,
 			str(viewport), str(screenshot_has_content)])
-	print("Default fullscreen verification: ", passed, " ", window_size.x, "x", window_size.y)
+	print("Fullscreen verification: ", passed, " ", window_size.x, "x", window_size.y)
 	print("── SD-A display smoke done, fails=", _fails, " ──")
 	if _fails == 0:
 		print("SMOKE SD-A OK")
