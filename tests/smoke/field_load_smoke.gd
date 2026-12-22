@@ -18,11 +18,17 @@ func check(ok: bool, note: String) -> void:
 
 func press(action: StringName) -> void:
 	if GameDisplay.touch_enabled:
-		var key := app.touch_controls._keys[TouchControls.ACTIONS.find(action)]
+		var index := TouchControls.ACTIONS.find(action)
+		var point := Vector2(root.size) * 0.4
+		var slide := Vector2.ZERO
+		if index < TouchControls.A:
+			slide = TouchControls.HEADINGS[index] * root.size.y * 0.1
+		else:
+			point = app.touch_controls._center(app.touch_controls._keys[index])
 		for down in [true, false]:
 			var event := InputEventScreenTouch.new()
 			event.pressed = down
-			event.position = key.get_global_transform_with_canvas() * (key.size * 0.5)
+			event.position = point if down else point + slide
 			Input.parse_input_event(event)
 			Input.flush_buffered_events()
 	else:

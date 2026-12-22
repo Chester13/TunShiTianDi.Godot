@@ -90,9 +90,12 @@ func _run() -> void:
 		var finger := InputEventScreenTouch.new()
 		finger.pressed = true
 		finger.index = 1
-		# 方向键的箭头位于方向盘的局部坐标系，触点要使用屏幕坐标。
-		finger.position = controls._center(controls._pad) + Vector2.UP * controls._pad_unit * 100
+		finger.position = Vector2(root.size) * 0.4
 		send(finger)
+		var slide := InputEventScreenDrag.new()
+		slide.index = 1
+		slide.position = finger.position + Vector2.UP * root.size.y * 0.1
+		send(slide)
 		check(Input.is_action_pressed("move_up"), "finger down")
 		Input.joy_connection_changed.emit(PAD, true)
 		check(controls.visible and Input.is_action_pressed("move_up"), "connecting a pad keeps held touch")

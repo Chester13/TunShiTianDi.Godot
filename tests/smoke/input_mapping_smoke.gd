@@ -87,6 +87,17 @@ func touch_test() -> void:
 	finger(0, false, location)
 	await frames()
 	check(pad._center(a).x < pad._center(b).x and GameplaySettings.swap_touch_ab(), "触屏 A/B 互换")
+	var cross: Control = pad.get_node("DirectionPad")
+	check(not cross.visible and not GameplaySettings.touch_pad(), "默认滑动操作，不显示十字键")
+	app.menu.selection = 9
+	await tap(KEY_J)
+	check(cross.visible and GameplaySettings.touch_pad(), "可换回十字键")
+	GameplaySettings.settings = null
+	pad.refresh_controls()
+	check(cross.visible, "重新加载后保留十字键")
+	await shot("steering")
+	await tap(KEY_J)
+	check(not cross.visible and not GameplaySettings.touch_pad(), "再次确认换回滑动")
 	app.menu.selection = 0
 	await tap(KEY_J)
 	finger(0, true, pad._center(b))

@@ -366,6 +366,8 @@ func _run() -> void:
 	GameplaySettings.set_input_memory(false)
 	_eq(GameplaySettings.master_volume(), 4, "旧配置默认满音量")
 	_check(not GameplaySettings.fullscreen(), "旧配置默认使用窗口")
+	_check(not GameplaySettings.touch_pad(), "旧配置默认滑动操作")
+	GameplaySettings.set_touch_pad(true)
 	_check(GameplaySettings.text_script() == GameplaySettings.TextScript.TRADITIONAL, "旧配置默认繁体")
 	GameplaySettings.set_master_volume(0)
 	GameplaySettings.set_fullscreen(true)
@@ -402,6 +404,7 @@ func _run() -> void:
 	GameplaySettings.settings = null
 	_eq(GameplaySettings.master_volume(), 2, "调整其他选项后音量保留")
 	_check(GameplaySettings.fullscreen(), "全屏模式保留")
+	_check(GameplaySettings.touch_pad(), "十字键选择保留")
 	_check(GameplaySettings.text_script() == GameplaySettings.TextScript.SIMPLIFIED, "简体选择保留")
 	_check(GameplaySettings.pixel_font(), "修改其他设置后仍保留像素字体")
 	_check(not GameplaySettings.input_memory(), "修改其他设置并重新加载后仍关闭按键记忆")

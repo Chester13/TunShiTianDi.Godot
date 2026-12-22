@@ -135,6 +135,8 @@ static func apply_saved() -> void:
 
 static func reset() -> void:
 	GameplaySettings.set_input_bindings({}, false)
+	if GameplaySettings.touch_pad():
+		GameplaySettings.set_touch_pad(false)
 	_apply(_defaults())
 
 

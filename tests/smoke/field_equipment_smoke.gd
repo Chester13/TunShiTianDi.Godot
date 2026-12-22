@@ -19,16 +19,15 @@ func _check(ok: bool, note: String) -> void:
 func _press(action: StringName) -> void:
 	if GameDisplay.touch_enabled:
 		var index := TouchControls.ACTIONS.find(action)
-		var button: Control = app.get_node("TouchControls/DirectionPad")
-		var offset := Vector2.ZERO
+		var point := Vector2(root.size) * 0.4
+		var slide := Vector2.ZERO
 		if index < TouchControls.A:
-			offset = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][index] * button.size.x * 0.3
+			slide = TouchControls.HEADINGS[index] * root.size.y * 0.1
 		else:
-			button = app.get_node("TouchControls/Confirm" if index == TouchControls.A else "TouchControls/Cancel")
-		var point := button.get_global_transform_with_canvas() * (button.size * 0.5 + offset)
+			point = app.touch_controls._center(app.touch_controls._keys[index])
 		for pressed in [true, false]:
 			var event := InputEventScreenTouch.new()
-			event.position = point
+			event.position = point if pressed else point + slide
 			event.pressed = pressed
 			Input.parse_input_event(event)
 			Input.flush_buffered_events()

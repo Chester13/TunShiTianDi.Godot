@@ -146,6 +146,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT))
 	GameplaySettings.settings_path = "user://TouchCheck/settings.json"
 	GameplaySettings.settings = GameplaySettings.SettingsData.new()
+	# This test covers the direction pad. touch_slide_smoke covers steering without it.
+	GameplaySettings.settings.touch_pad = true
 	app = load("res://game/main/main.tscn").instantiate()
 	root.add_child(app)
 	app.saves = SaveStore.new(OUTPUT.path_join("records-%d" % OS.get_process_id()))
