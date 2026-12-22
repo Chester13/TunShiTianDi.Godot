@@ -5,6 +5,7 @@
 | 工具 | 输入与用途 | 写入位置 |
 | --- | --- | --- |
 | [像素字体](build_pixel_font.py) | Python 3 和 fontTools，使用本地的三个字体包。[来源与校验步骤](../../docs/像素字体.md) | `assets/ui/pixel/` |
+| [繁体对照表](build_hant_table.py) | Python 3，读取 OpenCC 1.4.2 的词典目录和工程文本。新增或修改中文文本后重新生成，再重建两套字体。[步骤](../../docs/像素字体.md#繁体中文) | `assets/resources/Localization/zh_hant.json` |
 | [角色目录](convert_character_catalog.py) | Python 3，默认读取同级的 `TunShiTianDi.Unity` 工程。用 `--unity` 和 `--godot` 指定源和目标 | `assets/resources/World/CharacterCatalog.json` 和缺少的角色贴图 |
 | [战斗背景](bake_fc2_battle.cjs) | Node.js，使用本地提供的原始文件。默认只生成预览，传入 `--install` 才安装图集 | 预览在 `build/fc2-battle/`，游戏资源在 `assets/resources/Rom/Battle/Panoramas/` |
 

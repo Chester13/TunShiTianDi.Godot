@@ -6,13 +6,14 @@
 
 仓库根目录的 [0BSD 许可证](LICENSE) 适用于林克斯有权授权的原创程序、脚本和工具代码。允许为任何目的使用、复制、修改和分发，包括收费使用，无需附加署名要求。软件按原样提供。完整条款以 LICENSE 英文原文为准。
 
-## 引擎和字体
+## 引擎、字体和词典
 
 | 组件 | 许可与随附文件 |
 | --- | --- |
 | [Godot Engine](https://godotengine.org/) | MIT。见 [引擎许可](licenses/Godot-LICENSE.txt) 与 [引擎所含第三方组件声明](licenses/Godot-COPYRIGHT.txt)。 |
 | [思源宋体 Source Han Serif](https://github.com/adobe-fonts/source-han-serif) | Adobe，SIL Open Font License 1.1。完整字库仅供制作，发布包使用重命名为 TSTD Serif 的中文子集。见 [字体许可](licenses/SourceHanSerif-OFL.txt)。 |
-| [缝合像素字体 Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10) | TakWolf 等。游戏内的 Three Kingdoms Grid 由简体中文等宽版的 8、10、12 像素字形整理而成，采用 [SIL OFL 1.1](assets/ui/pixel/OFL.txt)，随附[各字形来源的声明](assets/ui/pixel/LICENSES/)。 |
+| [缝合像素字体 Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10) | TakWolf 等。游戏内的 Three Kingdoms Grid 由简体中文等宽版的 8、10、12 像素字形整理而成，包含所需的繁体字，采用 [SIL OFL 1.1](assets/ui/pixel/OFL.txt)，随附[各字形来源的声明](assets/ui/pixel/LICENSES/)。 |
+| [OpenCC 开放中文转换](https://github.com/BYVoid/OpenCC) | Apache License 2.0。[繁体对照表](assets/resources/Localization/zh_hant.json)由 1.4.2 版的 s2tw 词典筛选整理，并加入本作的修正和界面用语。见 [词典许可](assets/resources/Localization/OpenCC-LICENSE.txt)。 |
 
 ## 游戏内容
 

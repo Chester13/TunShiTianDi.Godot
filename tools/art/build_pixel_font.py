@@ -26,12 +26,16 @@ DIGEST = {
 }
 
 
+def gb2312_hanzi():
+    return set("".join(bytes([lead, trail]).decode("gb2312", errors="ignore")
+                       for lead in range(0xB0, 0xF8) for trail in range(0xA1, 0xFF)))
+
+
 def characters():
     chars = set(chr(i) for i in range(32, 127))
     # Keep all level 1 and level 2 GB 2312 Hanzi as well as the project's rare names.
-    for lead in range(0xB0, 0xF8):
-        chars.update("".join(bytes([lead, trail]).decode("gb2312", errors="ignore")
-                             for trail in range(0xA1, 0xFF)))
+    # Their Traditional forms come from Localization/zh_hant.json, read with the other JSON files.
+    chars |= gb2312_hanzi()
     chars.add("　")
     for path in (ROOT / "assets").rglob("*.json"):
         data = json.loads(path.read_text(encoding="utf-8-sig"))
