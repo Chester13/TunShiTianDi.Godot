@@ -1145,7 +1145,7 @@ func draw_message_with_source_prompt(screen, message, speaker_id: int, revealed_
 	if not summary_visible or side != 0:
 		draw_battle_portrait(screen, speaker_id, side, offset_y)
 
-	var text := str_null(message).replace("<END>", "")  # [B10]
+	var text := ChineseScript.display(str_null(message).replace("<END>", ""))  # [B10]
 	var limit: int = text.length() if revealed_characters < 0 else mini(revealed_characters, text.length())
 	if prompt_tiles >= 0:
 		@warning_ignore("integer_division")
@@ -1180,7 +1180,7 @@ func draw_message_with_source_prompt(screen, message, speaker_id: int, revealed_
 		screen.section.dialogue_page = "\n".join(full_lines)
 	for row in visible_rows:
 		if first + row < lines.size():
-			UiSkin.text(screen, lines[first + row], message_bounds.position.x + 9, top + row * row_height,
+			UiSkin.converted_text(screen, lines[first + row], message_bounds.position.x + 9, top + row * row_height,
 				width, row_height, DOCK_TEXT_SIZE, null, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER)
 	if screen is UiScene:
 		screen.section.dialogue_page = ""

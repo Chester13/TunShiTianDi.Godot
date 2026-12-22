@@ -16,6 +16,7 @@ const PATHS: Dictionary = {
 	"item_bag": "res://game/state/item_bag.gd",
 	"officer_inventory": "res://game/state/officer_inventory.gd",
 	"scene_capture": "res://game/rendering/scene_capture.gd",
+	"chinese_script": "res://game/ui/chinese_script.gd",
 	"hud_section": "res://game/ui/hud_section.gd",
 	"pixel_ui_font": "res://game/ui/pixel_ui_font.gd",
 	"battle_unit": "res://game/battle/battle_unit.gd",

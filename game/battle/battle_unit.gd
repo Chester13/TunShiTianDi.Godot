@@ -52,7 +52,7 @@ func show_hit(text: String, ink: Color, point: Vector2i, align: HorizontalAlignm
 	var outline := 2 if pixel else maxi(2, roundi(ratio * 1.6))
 	if hit_number.get_theme_constant(&"outline_size") != outline:
 		hit_number.add_theme_constant_override(&"outline_size", outline)
-	hit_number.text = text
+	hit_number.text = ChineseScript.display(text)
 	hit_number.horizontal_alignment = align
 	hit_number.scale = Vector2.ONE * (dot / ratio)
 	hit_number.size = Vector2(48, 16) * (ratio / dot)
@@ -79,7 +79,8 @@ func show_strength(officer: String, troops: int, filled: int, enemy: bool, ink: 
 	readout.scale = Vector2.ONE / ratio
 	readout.begin(ratio)
 	var align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT if enemy else HORIZONTAL_ALIGNMENT_RIGHT
-	readout.bind_label(officer, UiSkin.FONT, points, name_box, align, VERTICAL_ALIGNMENT_CENTER, name_color, order)
+	readout.bind_label(ChineseScript.display(officer), UiSkin.FONT, points, name_box, align,
+			VERTICAL_ALIGNMENT_CENTER, name_color, order)
 	readout.bind_label(str(maxi(troops, 0)), UiSkin.FONT, count_points, count_box, align, VERTICAL_ALIGNMENT_CENTER, number_color, order, true)
 	readout.finish()
 	if filled <= 0 or gauge.size.x <= 0:

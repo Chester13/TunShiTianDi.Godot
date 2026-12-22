@@ -178,6 +178,12 @@ static func scaled_portrait(screen, art: RomArt, id: int, bounds: Rect2i, on_lef
 static func text(screen, label: String, x: int, y: int, width: int, height: int, font_size: int,
 	color: Variant = null, horizontal: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT,
 	vertical: VerticalAlignment = VERTICAL_ALIGNMENT_TOP) -> void:
+	converted_text(screen, ChineseScript.display(label), x, y, width, height, font_size, color, horizontal, vertical)
+
+## For callers that converted a whole page before splitting it, so that phrases stay intact.
+static func converted_text(screen, label: String, x: int, y: int, width: int, height: int, font_size: int,
+	color: Variant = null, horizontal: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT,
+	vertical: VerticalAlignment = VERTICAL_ALIGNMENT_TOP) -> void:
 	screen.draw_text_aligned(label, x, y, width, height, maxi(1, font_size),
 		color if color != null else white, FONT, horizontal, vertical)
 

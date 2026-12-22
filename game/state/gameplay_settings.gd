@@ -5,6 +5,7 @@ extends RefCounted
 
 const REWARD_MULTIPLIERS: Array = [1, 0, 2, 4, 8]
 enum PortraitStyle { DEFAULT, FIRST, SECOND }
+enum TextScript { SIMPLIFIED, TRADITIONAL }
 
 
 class SettingsData extends RefCounted:
@@ -14,6 +15,7 @@ class SettingsData extends RefCounted:
 	var no_food_consumption: bool = false
 	var walk_through_walls: bool = false
 	var pixel_font: bool = true
+	var text_script := TextScript.SIMPLIFIED
 	var portrait_style := PortraitStyle.DEFAULT
 	var crt_filter: bool = false
 	var hd2d_perspective: bool = true
@@ -34,6 +36,7 @@ class SettingsData extends RefCounted:
 			"noFoodConsumption": no_food_consumption,
 			"walkThroughWalls": walk_through_walls,
 			"pixelFont": pixel_font,
+			"textScript": text_script,
 			"portraitStyle": portrait_style,
 			"crtFilter": crt_filter,
 			"hd2dPerspective": hd2d_perspective,
@@ -61,6 +64,9 @@ class SettingsData extends RefCounted:
 			walk_through_walls = JsonFields.saved_flag(d["walkThroughWalls"])
 		if d.has("pixelFont"):
 			pixel_font = JsonFields.saved_flag(d["pixelFont"], pixel_font)
+		var script = d.get("textScript")
+		if (script is int or script is float) and int(script) in TextScript.values():
+			text_script = int(script) as TextScript
 		var style = d.get("portraitStyle")
 		if (style is int or style is float) and int(style) in PortraitStyle.values():
 			portrait_style = int(style) as PortraitStyle
@@ -136,6 +142,14 @@ static func portrait_style() -> PortraitStyle:
 
 static func set_portrait_style(value: int) -> void:
 	_update_settings(func(data): data.portrait_style = value as PortraitStyle)
+
+
+static func text_script() -> TextScript:
+	return _current().text_script
+
+
+static func set_text_script(value: int) -> void:
+	_update_settings(func(data): data.text_script = value as TextScript)
 
 
 static func pixel_font() -> bool:

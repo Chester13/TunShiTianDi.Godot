@@ -118,6 +118,7 @@ static func draw_reference_text(app, target, layout: FieldMenuLayout, text,
 		bounds: Rect2i, point_size: int, color = null, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	if text == null or String(text) == "" or bounds.size.x <= 0 or bounds.size.y <= 0:
 		return
+	text = ChineseScript.display(text)
 	var advance: float = 0.0
 	for i in text.length():
 		advance += 0.59 if text.unicode_at(i) < 128 else 1.0
@@ -126,7 +127,8 @@ static func draw_reference_text(app, target, layout: FieldMenuLayout, text,
 		points = maxi(10, points)
 	var size: int = mini(points,
 		maxi(1, floori(float(bounds.size.x) / advance)))
-	UiSkin.text(target, text, bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y, size, color, alignment, VERTICAL_ALIGNMENT_CENTER)
+	UiSkin.converted_text(target, text, bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y,
+			size, color, alignment, VERTICAL_ALIGNMENT_CENTER)
 
 
 static func draw_field_cursor(app, target, layout: FieldMenuLayout, x: int, center_y: float) -> void:
@@ -279,6 +281,9 @@ static func draw_settings(app, target, layout: FieldMenuLayout, panel: MenuPanel
 	UiSkin.frame(target, frame)
 	var margin := layout.pixels(24)
 	var content := frame.grow_individual(0, -margin, 0, -margin)
+	# A full page leaves no gap under the last row, so keep one line free for its hint.
+	if panel.entries.any(func(entry): return entry is FieldSettings.Option and not entry.hint.is_empty()):
+		content.size.y -= layout.pixels(48)
 	var arrow := Vector2i(layout.pixels(20), layout.pixels(32))
 	# 触屏上给方向盘留出左边的空位，分类标题与说明各自对齐。
 	var label_inset := layout.pixels(328 if GameDisplay.touch_enabled else 100)

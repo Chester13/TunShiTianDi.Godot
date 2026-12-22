@@ -66,11 +66,12 @@ static func _reward(label: String, getter: Callable, setter: Callable) -> Option
 
 
 static func show(app, selection := 0) -> void:
-	var common := "文字、音量、音乐、按键记忆"
+	var common := "文字、音量、音乐、按键记忆、语言"
 	var display := "字体、头像、描边、CRT、HD-2D"
 	var mapping := "键盘、手柄"
 	if GameDisplay.touch_enabled:
-		common = "文字、音量、音乐、按键记忆、虚拟键"
+		# The narrower touch column would shrink a longer list to the smallest size.
+		common = "文字、音量、音乐、语言、虚拟键"
 		mapping += "、触屏按键"
 	if GameDisplay.can_toggle_fullscreen():
 		display += "、全屏"
@@ -102,6 +103,7 @@ static func _show_common(app) -> void:
 		Option.new("背景音乐", ["FC版", "增强版"], int(not GameplaySettings.fc_bgm()),
 				func(i: int): GameplaySettings.set_fc_bgm(i == 0)),
 		_toggle("按键记忆", GameplaySettings.input_memory(), GameplaySettings.set_input_memory),
+		Option.new("语言", ["简体中文", "繁体中文"], GameplaySettings.text_script(), GameplaySettings.set_text_script),
 	]
 	if GameDisplay.touch_enabled:
 		var virtual_keys := _toggle("虚拟按键", GameplaySettings.virtual_buttons(), func(enabled: bool):

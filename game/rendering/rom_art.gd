@@ -221,7 +221,7 @@ func text_line(screen, text: String, x: int, y: int, width: int, color: Color) -
 		if used > width:
 			break
 		length += 1
-	screen.draw_text(text.substr(0, length), x, y, width, 16, UiSkin.BODY_SIZE, color)
+	screen.draw_text(ChineseScript.display(text).substr(0, length), x, y, width, 16, UiSkin.BODY_SIZE, color)
 
 func label_value_line(screen, label: String, value: int, x: int, y: int, width: int, color: Color) -> void:
 	var number := str(value)
@@ -229,11 +229,11 @@ func label_value_line(screen, label: String, value: int, x: int, y: int, width: 
 	var cells: int = width / (UiSkin.BODY_SIZE / 2)
 	var label_cells: int = (measure(label) + 7) / 8
 	var row: String = label + number.lpad(maxi(number.length() + 1, cells - label_cells))
-	screen.draw_text(row, x, y, width, 16, UiSkin.BODY_SIZE, color)
+	screen.draw_text(ChineseScript.display(row), x, y, width, 16, UiSkin.BODY_SIZE, color)
 
 func text(screen, text, x: int, y: int, tint: Variant = null, maximum_width: int = 256, font_size: int = UiSkin.BODY_SIZE) -> void:
 	var origin_x := x
-	for character in "" if text == null else text:
+	for character in "" if text == null else ChineseScript.display(text):
 		if character == "\n":
 			x = origin_x
 			y += 18

@@ -69,9 +69,10 @@ func _run() -> void:
 	var toggle := ["关闭", "开启"]
 	var rewards := ["0倍", "1倍", "2倍", "4倍", "8倍"]
 	await _enter(titles[0])
-	_check(panel.entries.size() == (5 if GameDisplay.touch_enabled else 4), "common options")
-	await _cycle(["文字速度", "音量", "背景音乐", "按键记忆"],
-			[["正常", "瞬间"], ["0%", "25%", "50%", "75%", "100%"], ["FC版", "增强版"], toggle], [0, 3, 0, 0])
+	_check(panel.entries.size() == (6 if GameDisplay.touch_enabled else 5), "common options")
+	await _cycle(["文字速度", "音量", "背景音乐", "按键记忆", "语言"],
+			[["正常", "瞬间"], ["0%", "25%", "50%", "75%", "100%"], ["FC版", "增强版"], toggle, ["简体中文", "繁体中文"]], [0, 3, 0, 0, 0])
+	await _press("move_up")
 	await _press("fc_confirm")
 	_check(GameplaySettings.input_memory(), "remember settings cursor")
 	if DisplayServer.get_name() != "headless":
@@ -201,6 +202,12 @@ func _cycle(captions: Array, choices: Array, initial: Array) -> void:
 		_check(app.menu == panel and entry.value_text == values.front(), "Confirm at row %d" % row)
 		if entry.caption == "文字速度":
 			_check(not GameplaySettings.instant_dialogue() and _visible("正常"), "normal dialogue restored")
+		if entry.caption == "语言":
+			await _press("move_right")
+			GameplaySettings.settings = null
+			_check(_visible("語言") and _visible("繁體中文"), "Traditional Chinese applies at once")
+			await _press("move_left")
+			_check(_visible("语言") and _visible("简体中文"), "Simplified Chinese restored")
 		if entry.caption == "人物描边":
 			_check(not GameplaySettings.actor_outline(), "disable outline")
 		if entry.caption == "HD-2D透视":
