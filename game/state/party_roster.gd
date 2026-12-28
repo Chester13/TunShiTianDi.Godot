@@ -43,8 +43,8 @@ static func reorder(team: GameState, slots: Array) -> bool:
 			return false
 		order.append(officer.id)
 	if order != team.formation:
-		team.clear_map_formation()
 		team.formation.assign(order)
+		team.reseat_map_formation()
 	return true
 
 
@@ -53,7 +53,7 @@ static func remove_from_order(team: GameState, id: int) -> bool:
 	if not team.formation.has(id):
 		return false
 	team.formation.erase(id)
-	team.clear_map_formation()
+	team.reseat_map_formation()
 	return true
 
 
@@ -157,7 +157,7 @@ static func occupy_slot(team: GameState, id: int, slot: int, maximum: int, soldi
 	team.vacant_slots.erase(storage)
 	team.party.append(member)
 	team.formation.append(id)
-	team.clear_map_formation()
+	team.reseat_map_formation()
 	team.set_officer_status(id, OfficerStatus.ALLIED)
 	return true
 
@@ -183,11 +183,11 @@ static func detach_physical_slot(team: GameState, slot: int, unequip: bool) -> b
 	team.vacant_slots.append(storage)
 	team.party.erase(member)
 	team.formation.erase(member.id)
-	team.clear_map_formation()
 	if team.strategist_id == member.id:
 		team.strategist_id = -1
 		team.strategy_capacity = 0
 		team.sp = 0
+	team.reseat_map_formation()
 	return true
 
 

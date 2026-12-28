@@ -8,6 +8,8 @@ func _initialize() -> void:
 	_check_order()
 	_check_recruitment(db)
 	_check_reserve(db)
+	_check_map_formation(db)
+	_check_four_officer_battle(db)
 	print("Roster FAILS=", _fails)
 	quit(0 if _fails == 0 else 1)
 
@@ -96,3 +98,79 @@ func _check_reserve(db: RomDatabase) -> void:
 	_ok(loaded.withdraw_member(2, 100, db) and loaded.member(16).soldiers == 0
 			and loaded.member(16).physical_slot == 3, "阵亡武将取回不复活，优先占用最小空槽")
 	_ok(loaded.validate(), "取回后队伍、装备与空槽一致")
+
+
+## Five officers in crane formation. The strategist 213 takes the last place.
+func _formed_team(db: RomDatabase) -> GameState:
+	var team := GameState.new_game()
+	team.recruit(213, db)
+	team.recruit(215, db)
+	team.level = 45
+	team.strategist_id = 213
+	_ok(team.set_map_formation(FormationRules.FormationId.CRANE)
+			and team.map_formation_slots == [168, 169, 170, 215, 213], "五人布阵")
+	return team
+
+
+func _check_map_formation(db: RomDatabase) -> void:
+	const CRANE := FormationRules.FormationId.CRANE
+	const SCATTER := FormationRules.FormationId.SCATTER
+	var team := _formed_team(db)
+	team.recruit(16, db)
+	_ok(team.map_formation_id == CRANE and team.map_formation_slots == [168, 169, 170, 215, 16],
+			"武将加入后保留阵型，阵位沿用出战规则")
+	var order: Array = team.formation.map(func(id): return team.member(id).physical_slot)
+	order.reverse()
+	_ok(PartyRoster.reorder(team, order) and team.map_formation_id == CRANE
+			and team.map_formation_slots == [16, 215, 170, 169, 168], "列队后保留阵型，阵位随队列更新")
+	for loaded in [GameState.from_dict(team.to_dict()),
+			SaveStore._deserialize(JSON.stringify(SaveStore._to_dict(team)))]:
+		_ok(loaded.validate() and loaded.map_formation_id == CRANE
+				and loaded.map_formation_slots == team.map_formation_slots, "读档保留阵型和阵位")
+
+	# One casualty leaves a gap. The reserve steps in only when fewer than four remain.
+	team.member(215).soldiers = 0
+	team.normalize_map_formation()
+	_ok(team.map_formation_slots == [16, 215, 170, 169, 168], "一人阵亡时其余武将不换位")
+	team.member(16).soldiers = 0
+	team.normalize_map_formation()
+	_ok(team.map_formation_id == CRANE and team.map_formation_slots == [170, 169, 168, 213],
+			"阵中不足四人时由后排补位")
+	team.member(170).soldiers = 0
+	team.normalize_map_formation()
+	_ok(team.map_formation_id == SCATTER and team.map_formation == SCATTER, "全队不足四人时散阵")
+	team.member(170).soldiers = 1
+	_ok(team.map_formation_id == SCATTER, "散阵后补足人数不会自动恢复")
+
+	team = _formed_team(db)
+	team.store_member(215)
+	_ok(team.map_formation_id == CRANE and team.map_formation_slots == [168, 169, 170, 213],
+			"离队后剩四人仍保留阵型")
+	team.withdraw_member(0, 100, db)
+	_ok(team.map_formation_id == CRANE and team.map_formation_slots == [168, 169, 170, 215, 213],
+			"归队后补回五个阵位")
+	team.store_member(215)
+	team.detach_story_member(170)
+	_ok(team.map_formation == SCATTER, "离队后剩三人时散阵")
+
+	team = _formed_team(db)
+	team.recruit(16, db)
+	team.detach_story_member(213)
+	_ok(team.party.size() == 5 and team.map_formation == SCATTER, "军师离队时散阵")
+
+
+func _check_four_officer_battle(db: RomDatabase) -> void:
+	const CRANE := FormationRules.FormationId.CRANE
+	var team := _formed_team(db)
+	team.store_member(215)
+	var allies := GameBattle._deployed_members(team).map(
+			func(member): return BattleLoadout.from_party(db, team, member))
+	var enemy = BattleLoadout.from_party(db, team, team.member(168))
+	var battle := BattleEngine.new(allies, [enemy], 1)
+	_ok(allies.size() == 4 and battle.set_initial_formation(0, team.map_formation_id)
+			and battle.formation(0) == CRANE, "四人带阵开战")
+	team.keep_battle_formation(battle.formation(0), battle.allies)
+	_ok(team.map_formation_id == CRANE and team.map_formation_slots == [168, 169, 170, 213],
+			"四人战后保留阵型")
+	battle = BattleEngine.new(allies.slice(0, 3), [enemy], 1)
+	_ok(not battle.set_initial_formation(0, CRANE), "三人不能带阵开战")

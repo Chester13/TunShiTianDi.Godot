@@ -230,6 +230,10 @@ func active_party() -> Array:
 	return PartyRoster.active_party(self)
 
 
+func active_party_ids() -> Array:
+	return active_party().map(func(member): return member.id)
+
+
 func map_party_ids() -> Array:
 	return PartyRoster.map_party_ids(self)
 
@@ -663,9 +667,7 @@ func set_map_formation(id: int) -> bool:
 		return true
 	if not FormationRulesScript.can_carry(id) or not SanguowaiTacticsScript.knows_formation(strategist_id, level, id):
 		return false
-	var slots: Array = []
-	for member in active_party():
-		slots.append(member.id)
+	var slots := active_party_ids()
 	if slots.size() != PartyDeploymentRulesScript.BATTLE_SLOTS:
 		return false
 	store_map_formation(id, slots)
@@ -673,13 +675,12 @@ func set_map_formation(id: int) -> bool:
 
 
 func keep_battle_formation(id: int, allies) -> void:
-	if id == FormationRulesScript.FormationId.SCATTER or not FormationRulesScript.can_carry(id) or \
-			allies.size() != PartyDeploymentRulesScript.BATTLE_SLOTS:
+	if id == FormationRulesScript.FormationId.SCATTER or not FormationRulesScript.can_carry(id):
 		clear_map_formation()
 		return
 	var slots: Array = []
-	for index in range(PartyDeploymentRulesScript.BATTLE_SLOTS):
-		slots.append(allies[index].id)
+	for unit in allies:
+		slots.append(unit.id)
 	store_map_formation(id, slots)
 	normalize_map_formation()
 
@@ -696,9 +697,19 @@ func clear_map_formation() -> void:
 	map_formation_roster = []
 
 
-func normalize_map_formation() -> void:
+## Seat the officers who would fight now, after someone joins, leaves or moves in the queue.
+func reseat_map_formation() -> void:
+	if map_formation == FormationRulesScript.FormationId.SCATTER:
+		return
+	store_map_formation(map_formation, active_party_ids())
 	if not has_valid_map_formation():
 		clear_map_formation()
+
+
+## Officers keep their places when one falls. Reserves step in only when too few are left standing.
+func normalize_map_formation() -> void:
+	if not has_valid_map_formation():
+		reseat_map_formation()
 
 
 func has_valid_map_formation() -> bool:
@@ -706,7 +717,7 @@ func has_valid_map_formation() -> bool:
 			not FormationRulesScript.can_carry(map_formation) or not is_alive(member(strategist_id)) or \
 			not SanguowaiTacticsScript.knows_formation(strategist_id, level, map_formation) or \
 			map_formation_roster == null or map_formation_roster.size() != formation.size() or \
-			_map_formation_slots == null or _map_formation_slots.size() != PartyDeploymentRulesScript.BATTLE_SLOTS:
+			_map_formation_slots == null or _map_formation_slots.size() > PartyDeploymentRulesScript.BATTLE_SLOTS:
 		return false
 
 	for index in range(formation.size()):

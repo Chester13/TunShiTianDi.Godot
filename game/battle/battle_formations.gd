@@ -146,8 +146,6 @@ static func formation_error_resolving(engine, side: int, actor_index: int, forma
 static func set_initial_formation(engine, side: int, formation, gate: int = -1) -> bool:
 	if engine.round_number != 0 or not FormationRules.can_maintain(formation, _living_unit_count(engine, side)):
 		return false
-	if formation != FormationRules.FormationId.SCATTER and engine.units(side).size() != FormationRules.SLOT_COUNT:
-		return false
 	if formation == FormationRules.FormationId.BAGUA and gate == -1:
 		gate = engine.next(FormationRules.SLOT_COUNT)
 	if formation == FormationRules.FormationId.BAGUA and (gate < 0 or gate >= FormationRules.SLOT_COUNT):
