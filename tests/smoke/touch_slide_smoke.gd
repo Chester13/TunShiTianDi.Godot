@@ -4,6 +4,7 @@ extends SceneTree
 ## Godot --headless --path . -s res://tests/smoke/touch_slide_smoke.gd -- --touch-controls
 const V := preload("res://tests/smoke/native_smoke_validation.gd")
 const OUTPUT := "user://touch-slide/"
+const BOHAI := 0x69
 var app: GameApplication
 var controls: TouchControls
 var checks := 0
@@ -109,6 +110,7 @@ func _run() -> void:
 	check(reach > 8.0 and reach < root.size.y * 0.05, "a short slide is enough")
 	_check_steering()
 	await _check_map()
+	await _check_scene_change()
 	await _check_menu()
 	await _check_battle()
 	print("TOUCH SLIDE checks=%d FAILS=%d" % [checks, failures])
@@ -210,6 +212,95 @@ func _check_map() -> void:
 	check(held() == "right", "the party walks on when the menu closes")
 	touch(0, start, false)
 	await frames(15)
+
+
+## Walk out through Bohai's north gate. It lands one tile below its own entrance, so walking on would lead
+## straight back in, or into the siege while the town is not taken.
+func _leave_bohai(press: Callable) -> void:
+	app.state.returns.clear()
+	var outside := GameState.WorldReturn.new()
+	outside.x = 177
+	outside.y = 117
+	app.state.returns.append(outside)
+	V.validation_fixture_scene(app, 423, 224, BOHAI, 0, false)
+	await frames()
+	press.call()
+	await _until(func() -> bool: return app.state.place != BOHAI)
+	check(app.state.place == 0 and held() == "up", "leaving town keeps the direction")
+
+
+func _until(done: Callable) -> void:
+	var limit := Time.get_ticks_msec() + 4000
+	while not done.call() and Time.get_ticks_msec() < limit:
+		await process_frame
+
+
+func _tile() -> Vector2i:
+	return Vector2i(app.state.x, app.state.y)
+
+
+func _check_scene_change() -> void:
+	var village := [app.state.x, app.state.y, app.state.place, app.state.direction]
+	var returns := app.state.returns.duplicate()
+	var siege := SiegeRules.find_triggered_battle(app.state, app.database, 177, 117)
+	check(siege >= 0, "Bohai has a siege")
+	var slide_up := func() -> void:
+		touch(0, start, true)
+		drag(0, start + Vector2.UP * reach * 1.2)
+	# A key or gamepad button follows the same rule.
+	await _leave_bohai(func() -> void: Input.action_press("move_up"))
+	var landing := _tile()
+	await wait(0.8)
+	check(app.mode == ScreenMode.WORLD and app.battle == null and _tile() == landing, "a held key does not start the siege")
+	Input.action_release("move_up")
+	app.state.set_flag(SiegeRules.ownership_flag(siege), true)
+
+	await _leave_bohai(slide_up)
+	await wait(0.8)
+	check(app.state.place == 0 and _tile() == landing and not app.moving, "a held slide does not lead back into town")
+	# A goes in although the finger is still down. Inside, the party stands briefly and then walks on.
+	await tap(controls._keys[TouchControls.A])
+	await _until(func() -> bool: return app.state.place == BOHAI)
+	var arrived := Time.get_ticks_msec()
+	check(app.state.place == BOHAI and held() == "up" and not app.moving, "A enters the gate")
+	var inside := _tile()
+	await _until(func() -> bool: return app.moving)
+	var pause := (Time.get_ticks_msec() - arrived) / 1000.0
+	check(pause > 0.12 and pause < 0.35, "the party stands for a moment, %.2f s" % pause)
+	await wait(0.5)
+	check(app.state.y < inside.y - 1, "it walks on without lifting the finger")
+	touch(0, start, false)
+	await frames(15)
+
+	await _leave_bohai(slide_up)
+	await wait(0.4)
+	drag(0, start + Vector2.DOWN * turn)
+	await wait(0.5)
+	check(app.state.place == 0 and app.state.y > landing.y, "turning walks away without lifting")
+	drag(0, start + Vector2.UP * turn)
+	await _until(func() -> bool: return app.state.place == BOHAI)
+	check(app.state.place == BOHAI, "turning back goes in")
+	touch(0, start, false)
+	await frames(15)
+
+	await _leave_bohai(slide_up)
+	await wait(0.4)
+	touch(0, start, false)
+	await frames()
+	check(app.state.place == 0 and _tile() == landing, "lifting stays outside")
+	slide_up.call()
+	await _until(func() -> bool: return app.state.place == BOHAI)
+	check(app.state.place == BOHAI, "a new slide goes in")
+	arrived = Time.get_ticks_msec()
+	drag(0, start + Vector2.DOWN * turn)
+	await _until(func() -> bool: return app.moving)
+	check(app.moving and Time.get_ticks_msec() - arrived < 100, "turning at once does not wait")
+	touch(0, start, false)
+	await frames(15)
+	app.state.set_flag(SiegeRules.ownership_flag(siege), false)
+	app.state.returns = returns
+	V.validation_fixture_scene(app, village[0], village[1], village[2], village[3], false)
+	await frames(20)
 
 
 func _check_menu() -> void:

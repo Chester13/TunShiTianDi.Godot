@@ -47,6 +47,14 @@ var _last_walk_delta := 0.0
 var _field_refresh_active := false
 var _menu_on_landing := false
 var _rift_blocked_direction := -1
+## After a map change a direction that is still held walks on only after a moment. A new one starts at once.
+const ARRIVAL_PAUSE := 0.18
+## Every exit that a held direction would lead straight back through lies within this many tiles.
+const ARRIVAL_TILES := 3
+var _arrival_pause := 0.0
+# The direction held since the map changed, or -1 once it is let go or turned, and the tiles it is still checked for.
+var _arrival_heading := -1
+var _arrival_tiles := 0
 var moving: bool = false
 var repeat_at: float = 0.0
 var fatal_error = null
@@ -263,6 +271,8 @@ func update() -> void:
 	clock += frame_elapsed
 	if _rift_blocked_direction >= 0 and read_walking_direction() != _rift_blocked_direction:
 		_rift_blocked_direction = -1
+	if _arrival_heading >= 0 and read_walking_direction() != _arrival_heading:
+		_arrival_heading = -1
 	if state != null and not records_active and mode != ScreenMode.TITLE:
 		state.play_seconds = maxf(0.0, state.play_seconds) + frame_elapsed
 	GameRecordOfficer.update_record_officer_cursor(self, frame_elapsed)
@@ -346,6 +356,7 @@ func update() -> void:
 	walk_frame_accumulator += field_delta * 60.0
 	var walk_ticks: int = floori(walk_frame_accumulator)
 	walk_frame_accumulator -= walk_ticks
+	_arrival_pause = maxf(0.0, _arrival_pause - field_delta)
 	if moving:
 		# 松开方向后按菜单，等当前格结算结束再响应，过门或遇敌时清除。
 		if cancel and read_walking_direction() < 0:
@@ -375,7 +386,9 @@ func update() -> void:
 	if walk_ticks == 0 and Engine.max_fps > 60:
 		return
 	var heading: int = read_walking_direction()
-	if heading >= 0 and move_direction(heading) and moving:
+	if heading == _arrival_heading and _arrival_pause > 0.0:
+		heading = -1
+	if heading >= 0 and _walk_held(heading) and moving:
 		advance_world_movement(walk_ticks)
 	elif mode == ScreenMode.WORLD:
 		party_trail.advance_gait(walk_ticks, 0)
@@ -425,7 +438,7 @@ func advance_world_movement(ticks: int) -> void:
 		if not moving:
 			GameLuoGate.poll_original_luo_gate(self, new_buttons)
 			var direction: int = read_walking_direction()
-			if direction < 0 or not move_direction(direction) or not moving:
+			if direction < 0 or not _walk_held(direction) or not moving:
 				if mode == ScreenMode.WORLD:
 					party_trail.advance_gait(ticks - tick, 0)
 				break
@@ -470,6 +483,18 @@ func read_direction(repeat: bool) -> int:
 			(float(FieldMenuRules.HELD_DIRECTION_REPEAT_FRAMES) / 60.0 \
 				if mode == ScreenMode.MENU and menu != null and menu.fc_layout else 0.15)
 	return direction
+
+
+## Many gates lead straight back when the party walks on after a map change, before anyone can react.
+## The direction held since then stops in front of them. Letting go, turning or pressing A goes through.
+func _walk_held(direction: int) -> bool:
+	if direction == _arrival_heading and _arrival_tiles > 0:
+		state.direction = direction
+		var front := facing_tile()
+		if _is_exit(front[0], front[1]) or (state.rift_stage == 0
+				and SiegeRules.find_triggered_battle(state, database, front[0], front[1]) >= 0):
+			return false
+	return move_direction(direction)
 
 
 func move_direction(direction: int) -> bool:
@@ -528,6 +553,7 @@ func try_begin_world_step(x: int, y: int, behavior: int) -> bool:
 
 func on_step_completed() -> void:
 	state.steps += 1
+	_arrival_tiles = maxi(0, _arrival_tiles - 1)
 	if state.detox_steps > 0:
 		state.detox_steps -= 1
 	var behavior: int = database.behavior_at(state.x, state.y, navigation.category(state.place),
@@ -648,15 +674,19 @@ func resolve_field_interaction() -> Array:
 			return [FieldInteraction.TALK, found[1], y, npc]
 	if GameSearch.has_search_tile(self, x, y, true):
 		return [FieldInteraction.SEARCH, x, y, null]
-	if not front_exists:
-		return [FieldInteraction.NONE, x, y, null]
+	return [FieldInteraction.ENTER if _is_exit(front_x, front_y) else FieldInteraction.NONE, x, y, null]
+
+
+## Whether stepping onto the tile in front of the party changes the map.
+func _is_exit(x: int, y: int) -> bool:
+	if not WorldNavigation.is_inside_map(x, y):
+		return false
 	if state.rift_stage > 0:
-		var transfer := TimeRift.is_transfer(state, front_x, front_y)
-		return [FieldInteraction.ENTER if transfer else FieldInteraction.NONE, x, y, null]
-	var behavior: int = database.behavior_at(front_x, front_y, category, state.map_variants, state.place, opened)
-	var entrance: bool = behavior == 0x0E and WorldTransitionRules.entry_for_step(state, database, front_x, front_y) != null
-	var stairs: bool = behavior == 0x0F and (WorldTransitionRules.find_stair(database, front_x, front_y, state.place) != null or state.returns.size() > 0)
-	return [FieldInteraction.ENTER if entrance or stairs else FieldInteraction.NONE, x, y, null]
+		return TimeRift.is_transfer(state, x, y)
+	var behavior: int = database.behavior_at(x, y, navigation.category(state.place),
+			state.map_variants, state.place, ChestMapRules.opened_mask(state, state.place))
+	return (behavior == 0x0E and WorldTransitionRules.entry_for_step(state, database, x, y) != null) \
+		or (behavior == 0x0F and (WorldTransitionRules.find_stair(database, x, y, state.place) != null or state.returns.size() > 0))
 
 
 func is_unopened_visible_chest(x: int, y: int, category: int, opened: int) -> bool:
@@ -699,6 +729,9 @@ func return_to_world() -> void:
 
 func reset_world_visuals(initial_formation: bool = false) -> void:
 	_rift_blocked_direction = -1
+	_arrival_pause = ARRIVAL_PAUSE
+	_arrival_heading = read_walking_direction()
+	_arrival_tiles = ARRIVAL_TILES
 	# GameScriptedNpcMotion / GameFloodPlan / GameFieldTalk / GameBohaiBridgePass /
 	cancel_lu_bu_departure()
 	cancel_guan_zhang_departure()
